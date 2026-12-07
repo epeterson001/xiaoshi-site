@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Xiao Shi (史虓) | Tenor</title>
+<meta name="description" content="Xiao Shi (史虓), tenor — oratorio, concert and art song. Boston and Ann Arbor." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative&family=Cinzel&family=Josefin+Sans:ital,wght@0,300;0,400;0,500;0,600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #191919;
+    --paper: #1A0E06; /* the page the seam bleeds into */
+    --ink-deep: #141311;
+    --grey: #d2d2d2;
+    --gold: #e2b11e;
+    --gold-line: rgba(226, 177, 30, 0.66);
+    --gold-deep: #9a7401;
+    --bg: #1A0E06;            /* driven by scroll (see script) */
+    --fg: #ffffff;            /* driven by scroll */
+    --pad: 80px;
+    --pad-left: 160px;
+    --pad-right: 160px;
+    --section: clamp(128px, 16vh, 200px);
+    --display: "Cinzel Decorative", "Cinzel", serif;
+    --serif: "Cinzel", serif;
+    --sans: "Josefin Sans", sans-serif;
+    --nav-h: 99px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: #fff;
+    font-family: var(--sans);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .label { font-size: 14px; letter-spacing: 0.16em; text-transform: uppercase; line-height: 1.2; }
+
+  /* ---------- Button (Figma: button / button-hover) ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 8px 16px;
+    border-top: 0.5px solid var(--gold-line);
+    border-bottom: 0.5px solid var(--gold-line);
+    color: #fff; text-decoration: none; white-space: nowrap;
+    transition: background-color .25s ease;
+  }
+  .btn:hover, .btn:focus-visible { background: rgba(255,255,255,0.1); }
+  .btn:focus-visible, .sidenav a:focus-visible, .menu a:focus-visible, .burger:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
+
+  /* ---------- Header / nav ---------- */
+  .site-header {
+    display: none;
+    position: fixed; inset: 0 0 auto 0; z-index: 50;
+    align-items: center; justify-content: space-between;
+    padding: 40px var(--pad);
+    color: var(--fg);
+    transition: padding .35s ease, background-color .35s ease, backdrop-filter .35s ease;
+  }
+  .site-header.is-scrolled {
+    padding-top: 18px; padding-bottom: 18px;
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  }
+  .monogram {
+    font-family: var(--sans); font-size: 14px; font-weight: 400; letter-spacing: 0.16em;
+    text-transform: uppercase; text-decoration: none; white-space: nowrap; line-height: 1.2;
+    opacity: 0; transform: translateY(-6px); pointer-events: none;
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .site-header.is-scrolled .monogram { opacity: 1; transform: none; pointer-events: auto; }
+
+  /* Side nav: words run down, flourishes stand beside them, so the rail stays narrow.
+     Centered on the hero, then stuck to the top as you scroll. */
+  .sidenav {
+    position: fixed; right: 24px; z-index: 55;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 26px;
+    color: #fff;
+  }
+  .sidenav__link {
+    display: flex; flex-direction: row; align-items: center;
+    color: inherit; text-decoration: none;
+  }
+  .sidenav__label {
+    font-size: 13px; font-weight: 400; letter-spacing: 0.22em; text-transform: uppercase; line-height: 1;
+    writing-mode: vertical-rl; text-orientation: upright;
+    max-width: 0; margin-right: 0; opacity: 0; overflow: hidden;
+    transition: max-width .28s ease, opacity .2s ease, margin-right .28s ease;
+  }
+  .sidenav__link:hover .sidenav__label,
+  .sidenav__link:focus-visible .sidenav__label {
+    max-width: 24px; opacity: 1; margin-right: 12px;
+  }
+  .sidenav__link:hover,
+  .sidenav__link:focus-visible { color: var(--gold); }
+  .sidenav__link.is-current { color: #fff; }
+  .sidenav__link.is-current:hover,
+  .sidenav__link.is-current:focus-visible { color: var(--gold); }
+  .sidenav__mark {
+    position: relative; flex: 0 0 auto; width: 18px; height: 36px;
+  }
+  .sidenav__mark::before {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    background: currentColor;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: center; mask-position: center;
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+  .sidenav__mark--events::before { width: 36px; height: 17px; -webkit-mask-image: url("img/nav-events.svg"); mask-image: url("img/nav-events.svg"); }
+  .sidenav__mark--media::before { width: 36px; height: 16px; -webkit-mask-image: url("img/nav-media.svg"); mask-image: url("img/nav-media.svg"); }
+  .sidenav__mark--about::before { width: 36px; height: 15px; -webkit-mask-image: url("img/nav-about.svg"); mask-image: url("img/nav-about.svg"); }
+  .sidenav__dots {
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    width: 18px;
+  }
+  .sidenav__dots i {
+    width: 3px; height: 3px; background: rgba(217, 217, 217, 0.5);
+    transform: rotate(45deg);
+  }
+
+  .burger {
+    display: none; position: relative; width: 44px; height: 44px; margin-right: -10px;
+    background: none; border: 0; color: inherit; cursor: pointer; z-index: 61;
+  }
+  .burger span {
+    position: absolute; left: 10px; right: 10px; height: 1px; background: currentColor;
+    transition: transform .4s cubic-bezier(.7,0,.2,1), top .4s cubic-bezier(.7,0,.2,1), width .4s ease;
+  }
+  .burger span:nth-child(1) { top: 17px; }
+  .burger span:nth-child(2) { top: 26px; left: 18px; }
+  .burger[aria-expanded="true"] { color: #fff; }
+  .burger[aria-expanded="true"] span:nth-child(1) { top: 22px; transform: rotate(45deg); }
+  .burger[aria-expanded="true"] span:nth-child(2) { top: 22px; left: 10px; transform: rotate(-45deg); }
+
+  /* Mobile menu overlay */
+  .menu {
+    position: fixed; inset: 0; z-index: 45;
+    background: var(--ink-deep);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 110px 28px calc(32px + env(safe-area-inset-bottom));
+    clip-path: circle(0% at calc(100% - 40px) 40px);
+    visibility: hidden;
+    transition: clip-path .7s cubic-bezier(.7,0,.2,1), visibility 0s linear .7s;
+  }
+  .menu::before { /* warm glow, echoes the hero */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 60% at 100% 100%, rgba(154,64,1,0.35), transparent 60%);
+  }
+  .menu.is-open { clip-path: circle(150% at calc(100% - 40px) 40px); visibility: visible; transition: clip-path .7s cubic-bezier(.7,0,.2,1); }
+  .menu ol { list-style: none; margin: 0; padding: 0; position: relative; }
+  .menu li { border-top: 0.5px solid var(--gold-line); overflow: hidden; }
+  .menu li:last-child { border-bottom: 0.5px solid var(--gold-line); }
+  .menu ol a {
+    display: flex; align-items: center; gap: 16px; padding: 22px 0;
+    font-family: var(--sans); font-size: 18px; letter-spacing: 0.16em; text-transform: uppercase; line-height: 1.2; text-decoration: none; color: #fff;
+    transform: translateY(105%); transition: transform .6s cubic-bezier(.2,.7,.2,1);
+  }
+  .menu__mark {
+    flex: 0 0 36px; height: 17px; background: var(--gold);
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: center; mask-position: center;
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  }
+  .menu__mark--events { -webkit-mask-image: url("img/nav-events.svg"); mask-image: url("img/nav-events.svg"); }
+  .menu__mark--about { height: 15px; -webkit-mask-image: url("img/nav-about.svg"); mask-image: url("img/nav-about.svg"); }
+  .menu__mark--media { height: 16px; -webkit-mask-image: url("img/nav-media.svg"); mask-image: url("img/nav-media.svg"); }
+  .menu.is-open ol a { transform: none; }
+  .menu.is-open li:nth-child(1) a { transition-delay: .25s; }
+  .menu.is-open li:nth-child(2) a { transition-delay: .32s; }
+  .menu.is-open li:nth-child(3) a { transition-delay: .39s; }
+  .menu-foot { position: relative; display: grid; gap: 14px; opacity: 0; transform: translateY(10px); transition: opacity .4s ease, transform .4s ease; }
+  .menu.is-open .menu-foot { opacity: 1; transform: none; transition-delay: .5s; }
+  .menu-foot .btn { justify-self: start; }
+  .menu-foot p { margin: 0; font-size: 15px; opacity: .75; word-break: break-all; }
+  .menu-foot .zh { font-family: var(--sans); font-size: 14px; letter-spacing: .16em; color: var(--gold); }
+  body.menu-open { overflow: hidden; }
+  body.menu-open .site-header { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; color: #fff; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; height: 75vh; height: 75svh;
+    display: grid; place-items: center;
+    padding: 48px 24px 40px;
+    isolation: isolate; overflow: hidden;
+  }
+  .hero__bg { position: absolute; inset: 0; z-index: -1; }
+  /* Oversized so a small scroll parallax never reveals an edge.
+     --bleed lengthens it under the next section for the ink seam. */
+  .hero__bg img {
+    position: absolute; left: 0; top: -5%; width: 100%;
+    height: calc(110% + var(--bleed, 0px));
+    object-fit: cover; object-position: 20% center; will-change: transform;
+  }
+  .hero__bg::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(to bottom,
+        transparent 42%,
+        rgba(138, 112, 76, 0.22) 62%,
+        rgba(92, 74, 52, 0.62) 78%,
+        #3c332b 100%),
+      linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(112, 90, 62, 0.14) 100%);
+  }
+  .hero__content { display: flex; flex-direction: column; align-items: center; gap: 44px; text-align: center; transform: translateX(0.5%); }
+  .wordmark { display: inline-block; margin: 0; font-weight: 400; line-height: 1; }
+  .wordmark__name { display: block; font-family: var(--display); font-size: clamp(60px, 8.9vw, 128px); line-height: 1.35; padding-left: .14em; white-space: nowrap; }
+  .wordmark__sub {
+    display: flex; justify-content: space-between; margin-top: -0.6em;
+    font-family: var(--sans); font-weight: 300; font-size: clamp(18px, 2.22vw, 32px); letter-spacing: 0.13em; text-transform: uppercase; line-height: 1.375;
+  }
+  .wordmark__sub span:last-child { margin-right: .1em; }
+  .dek { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  .dek p { margin: 0; font-size: 18px; line-height: 1.35; }
+  .scroll-cue { display: grid; place-items: center; width: 44px; height: 44px; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(6px); } }
+
+  /* Ink seam (Canopy): canvas straddles the hero's bottom edge. */
+  .seam {
+    position: absolute; left: 0; right: 0; z-index: 5; pointer-events: none;
+    top: calc(var(--hero, 75svh) - var(--above, 0px));
+    height: calc(var(--above, 0px) + var(--below, 0px));
+  }
+  .seam canvas { display: block; width: 100%; height: 100%; }
+
+  #events { position: relative; z-index: 1; }
+  .section-title {
+    position: absolute; z-index: 2; left: calc(var(--pad) - 10px); top: calc(var(--pad) - 10px); margin: 0;
+    font-family: var(--display); font-weight: 400; font-size: clamp(26px, 2.5vw, 32px); letter-spacing: 1px; line-height: 1.35; color: #fff; white-space: nowrap;
+  }
+
+  /* Performances: full-width grid. The title occupies the first cell. */
+  .events-grid {
+    list-style: none; margin: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 80px; row-gap: 80px; align-items: start;
+    padding: clamp(200px, 26vh, 340px) var(--pad-right) 0 var(--pad-left);
+  }
+  .events-grid--past { padding: 0 var(--pad-right) var(--section) var(--pad-left); }
+  .events-grid__lead { margin: 0; }
+  .events-grid .section-title { position: static; left: auto; top: auto; }
+  .event { display: flex; gap: 24px; align-items: flex-start; }
+  .cal {
+    flex: 0 0 70px; width: 70px; height: 70px; display: flex; flex-direction: column;
+    border: 0.5px solid #fff; opacity: .9; text-align: center;
+  }
+  .cal__m { border-bottom: 0.5px solid #fff; padding: 5px 4px 3px; font-size: 14px; letter-spacing: 0.06em; }
+  .cal__d { flex: 1; font-family: var(--serif); font-size: 32px; letter-spacing: .01em; line-height: 1; display: grid; place-items: center; }
+  .event__body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .event__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; width: 100%; }
+  .event__when { flex: 1 1 160px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; font-size: 16px; line-height: 1.35; }
+  .event__time { color: rgba(255,255,255,0.8); }
+  .event__place { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+  .event__at { color: rgba(255,255,255,0.5); }
+  .event__venue { display: inline-flex; align-items: center; gap: 2px; color: var(--gold); font-size: 16px; text-decoration: none; }
+  .event__venue img { flex: 0 0 16px; width: 16px; height: 16px; }
+  a.event__venue:hover span { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: .5px; }
+  .event__chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 5px 10px 3px; border-radius: 20px; background: var(--gold); color: var(--ink); font-size: 16px; line-height: 1;
+  }
+  .event__title { margin: 0; font-family: "Josefin Sans", sans-serif; font-weight: 300; letter-spacing: -0.05em; font-size: 32px; line-height: 1.2; }
+  .event__meta { margin: 0; font-size: 16px; line-height: 1.4; color: rgba(255,255,255,0.8); }
+  .event__meta a { color: var(--gold); text-decoration: none; }
+  .event__meta a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: .5px; }
+  .event__free {
+    padding: 8px 0; color: rgba(255,255,255,0.5); font-size: 14px;
+    letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+  }
+  .events-grid--past .event { opacity: .6; }
+  .events-empty { font-size: 18px; opacity: .8; margin: 0; grid-column: 1 / -1; }
+  .past-rule {
+    display: flex; align-items: center; gap: 66px;
+    padding: 72px var(--pad-right) 56px var(--pad-left); color: rgba(255,255,255,0.5);
+  }
+  .past-rule span { flex: 1; border-top: 1px solid rgba(255,255,255,0.35); }
+  .past-rule p { margin: 0; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+
+  /* Media */
+  .media {
+    position: relative; z-index: 1;
+    padding: var(--section) 0 calc(var(--section) + 32px);
+  }
+  .media .section-title { position: static; left: auto; top: auto; margin: 0 0 56px; padding: 0 var(--pad-right) 0 var(--pad-left); }
+  .gallery { overflow: hidden; cursor: grab; outline: none; }
+  .gallery:focus-visible { outline: 1px solid var(--gold); outline-offset: -6px; }
+  .gallery.is-dragging { cursor: grabbing; }
+  .gallery__media { position: relative; }
+  .gallery__shield {
+    position: absolute; inset: 0; margin: 0; padding: 0; border: 0;
+    background: transparent; color: inherit; cursor: inherit;
+  }
+  .gallery__media.is-live .gallery__shield,
+  .gallery.is-dragging .gallery__shield { display: none; }
+  .gallery__track {
+    position: relative; display: flex; align-items: stretch; gap: 20px; width: max-content;
+    height: clamp(260px, 46vh, 480px);
+    padding: 0 var(--pad-right) 0 var(--pad-left);
+    will-change: transform;
+  }
+  .gallery__media { flex: 0 0 auto; height: 100%; margin: 0; }
+  .gallery__media img,
+  .gallery__media iframe {
+    display: block; height: 100%; width: auto; border: 0;
+  }
+  .gallery__media iframe { aspect-ratio: 16 / 9; background: #000; pointer-events: none; }
+  .gallery__media.is-live iframe { pointer-events: auto; }
+  .media__player { padding: 80px var(--pad-right) 0 var(--pad-left); }
+  .media .player { width: 100%; max-width: none; }
+  .player {
+    width: 100%; margin: 0 auto; min-height: 212px; position: relative;
+    background: rgba(255,255,255,0.04); border-top: 0.5px solid var(--gold-line); border-bottom: 0.5px solid var(--gold-line);
+  }
+  .player.is-embed { background: none; border: 0; min-height: 0; }
+  .player iframe { display: block; width: 100%; height: 400px; border: 0; }
+  .player__fallback {
+    display: flex; align-items: center; gap: 28px; padding: 40px; min-height: 212px; flex-wrap: wrap;
+  }
+  .player__wave { flex: 1 1 280px; height: 56px; display: flex; align-items: center; gap: 3px; opacity: .8; }
+  .player__wave i { flex: 1; background: var(--gold); opacity: .55; border-radius: 1px; }
+  .player__fallback p { margin: 0 0 4px; font-size: 22px; }
+  .player__fallback .label { opacity: .7; }
+
+  /* About: title and one portrait on the left, copy on the right */
+  .about {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.84fr) minmax(0, 1.16fr);
+    column-gap: 72px;
+    align-items: start;
+    padding: var(--section) var(--pad-right) calc(var(--section) + 24px) var(--pad-left);
+    color: var(--fg);
+  }
+  .about .section-title {
+    position: static; left: auto; top: auto;
+    margin: 0 0 28px; color: currentColor;
+  }
+  .about__photo {
+    display: block;
+    width: min(100%, 440px);
+    height: auto;
+    margin: 8px 0 4px;
+    border-radius: 22px;
+    box-shadow: 0 18px 44px rgba(28, 16, 8, 0.28);
+    transform: rotate(4deg);
+  }
+  .bio { max-width: 40em; }
+  .bio p { margin: 0 0 1.15em; font-size: 20px; line-height: 1.6; }
+  .bio p:first-child::first-letter {
+    float: left;
+    font-family: var(--serif);
+    font-size: 5.15em;
+    line-height: 0.72;
+    padding: 0.1em 0.12em 0 0;
+  }
+  .bio a { color: var(--gold-deep); text-decoration: none; }
+  .bio a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .site-footer { padding: 80px var(--pad-right) 64px var(--pad-left); color: var(--fg); display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; align-items: center; }
+  .site-footer p { margin: 0; font-size: 14px; opacity: .65; }
+  .site-footer a { text-decoration-thickness: .5px; text-underline-offset: 3px; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1200px) {
+    :root { --pad: 56px; }
+    .event__title { font-size: 28px; }
+  }
+  @media (max-width: 1179px) {
+    .about { grid-template-columns: 1fr; row-gap: 80px; }
+    .about .bio { max-width: none; }
+  }
+  @media (max-width: 860px) {
+    :root { --pad: 24px; --pad-left: 24px; --pad-right: 24px; --section: 104px; }
+    .site-header { display: flex; padding: 22px var(--pad); }
+    .site-header.is-scrolled { padding-top: 12px; padding-bottom: 12px; }
+    .burger { display: block; }
+    .sidenav { display: none; }
+    .monogram { opacity: 1; transform: none; pointer-events: auto; }
+
+    .hero { place-items: end center; padding-bottom: 48px; }
+    .hero__bg::after {
+      background:
+        linear-gradient(to bottom,
+          rgba(0,0,0,.25) 0%,
+          transparent 22%,
+          transparent 36%,
+          rgba(122, 98, 68, 0.4) 56%,
+          rgba(60, 48, 36, 0.82) 78%,
+          #3c332b 100%),
+        linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(112, 90, 62, 0.14) 100%);
+    }
+    .hero__bg img { object-position: 20% 20%; }
+    .hero__content { gap: 28px; transform: none; }
+
+    .section-title { left: calc(var(--pad) - 10px); top: 24px; }
+    .about { padding: var(--section) var(--pad) calc(var(--section) + 16px); }
+    .about__photo { width: min(100%, 320px); }
+    .events-grid, .events-grid--past { grid-template-columns: 1fr; row-gap: 48px; column-gap: 0; }
+    .event { gap: 16px; }
+    .cal { flex-basis: 64px; width: 64px; height: 64px; }
+    .cal__m { font-size: 12px; padding: 4px 2px 2px; }
+    .cal__d { font-size: 26px; }
+    .event__title { font-size: 24px; }
+    .past-rule { gap: 20px; padding: 48px var(--pad) 36px; }
+
+    .media { padding: var(--section) 0 calc(var(--section) + 16px); }
+    .media .section-title { margin-bottom: 28px; }
+    .gallery__track { height: 240px; gap: 12px; }
+    .media__player { padding-top: 48px; }
+    .player__fallback { padding: 28px 20px; }
+    .bio p { font-size: 18px; }
+    .site-footer { padding: 56px var(--pad) 48px; }
+  }
+  @media (max-width: 380px) {
+    .wordmark__name { font-size: 54px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+    .hero__bg img { top: 0; height: 100%; transform: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="site-header" id="top">
+    <a class="monogram" href="#hero" aria-label="Xiao Shi — back to top">Xiao Shi</a>
+    <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+  </header>
+
+  <nav class="sidenav" aria-label="Primary">
+    <a class="sidenav__link" href="#events">
+      <span class="sidenav__label">Events</span>
+      <span class="sidenav__mark sidenav__mark--events" aria-hidden="true"></span>
+    </a>
+    <span class="sidenav__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <a class="sidenav__link" href="#media">
+      <span class="sidenav__label">Media</span>
+      <span class="sidenav__mark sidenav__mark--media" aria-hidden="true"></span>
+    </a>
+    <span class="sidenav__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <a class="sidenav__link" href="#about">
+      <span class="sidenav__label">About</span>
+      <span class="sidenav__mark sidenav__mark--about" aria-hidden="true"></span>
+    </a>
+  </nav>
+
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" inert>
+    <ol>
+      <li><a href="#events"><span class="menu__mark menu__mark--events" aria-hidden="true"></span>Events</a></li>
+      <li><a href="#about"><span class="menu__mark menu__mark--about" aria-hidden="true"></span>About</a></li>
+      <li><a href="#media"><span class="menu__mark menu__mark--media" aria-hidden="true"></span>Media</a></li>
+    </ol>
+    <div class="menu-foot">
+      <span class="zh">史虓 · Tenor</span>
+      <a class="btn label" href="mailto:xiao.shi.9tigers+inquiries@gmail.com">Contact</a>
+      <p>xiao.shi.9tigers+inquiries@gmail.com</p>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero" id="hero" data-bg="#1A0E06">
+      <div class="hero__bg"><img src="img/hero.jpg" alt="" fetchpriority="high" /></div>
+      <div class="hero__content">
+        <h1 class="wordmark">
+          <span class="wordmark__name">XiAo SHi</span>
+          <span class="wordmark__sub"><span lang="zh">史虓</span><span>Tenor</span></span>
+        </h1>
+        <div class="dek">
+          <p>Oratorio, Concert, Art Songs<br />Choral, Contemporary</p>
+          <a class="btn label" href="mailto:xiao.shi.9tigers+inquiries@gmail.com">Contact</a>
+        </div>
+        <a class="scroll-cue" href="#events" aria-label="Scroll to performances"><img src="img/arrow-down.svg" width="24" height="24" alt="" /></a>
+      </div>
+    </section>
+
+    <div class="seam" id="seam" aria-hidden="true"></div>
+
+    <section id="events" data-bg="#1A0E06" aria-labelledby="events-title">
+      <ul class="events-grid" id="events-upcoming">
+        <li class="events-grid__lead" role="presentation"><h2 class="section-title seam-limit" id="events-title">performances</h2></li>
+      </ul>
+      <div class="past-rule" id="past-rule">
+        <span></span>
+        <p>Past performances</p>
+        <span></span>
+      </div>
+      <ul class="events-grid events-grid--past" id="events-past"></ul>
+    </section>
+
+    <section class="media" id="media" data-bg="#00242B" aria-labelledby="media-title">
+      <h2 class="section-title" id="media-title">Media</h2>
+      <div class="gallery" id="gallery" tabindex="0" aria-label="Photos and video. Scroll sideways.">
+        <div class="gallery__track" id="gallery-track">
+          <figure class="gallery__media">
+            <img src="img/media-1.jpg" width="1600" height="1067" alt="Xiao Shi singing from a score in a church" draggable="false" />
+          </figure>
+          <figure class="gallery__media">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/jNQXAC9IVRw"
+              title="Sample video"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+              loading="lazy"></iframe>
+            <button type="button" class="gallery__shield" aria-label="Play video"></button>
+          </figure>
+          <figure class="gallery__media">
+            <img src="img/media-2.png" width="6016" height="3384" alt="Xiao Shi with choir and orchestra on stage" draggable="false" />
+          </figure>
+          <figure class="gallery__media">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/M7lc1UVf-VE"
+              title="Sample video"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+              loading="lazy"></iframe>
+            <button type="button" class="gallery__shield" aria-label="Play video"></button>
+          </figure>
+          <figure class="gallery__media">
+            <img src="img/media-3.jpg" width="2500" height="1666" alt="Xiao Shi singing beside another soloist" draggable="false" />
+          </figure>
+        </div>
+      </div>
+      <div class="media__player">
+      <div class="player" id="player">
+        <a class="player__fallback" href="https://soundcloud.com/xiaoshitenor/sets/xs-website" target="_blank" rel="noopener" style="text-decoration:none">
+          <div>
+            <p>Xiao Shi on SoundCloud</p>
+            <span class="label">Play the playlist ↗</span>
+          </div>
+          <div class="player__wave" aria-hidden="true" id="wave"></div>
+        </a>
+      </div>
+      </div>
+    </section>
+
+    <section class="about" id="about" data-bg="#E7D5C6" data-fg="#191919" aria-labelledby="about-title">
+      <div class="about__side">
+        <h2 class="section-title" id="about-title">about</h2>
+        <img class="about__photo" src="img/performances.jpg" width="1067" height="1600" alt="Xiao Shi reading a score in a church" loading="lazy" />
+      </div>
+      <div class="about__copy">
+        <div class="bio">
+          <p>Boston- and Ann Arbor-based Chinese tenor Xiao Shi specializes in the oratorio and concert repertoire. In summer 2024, Xiao made his role debut in Italy as Uriel in <i>Die Schöpfung</i> and Basilio in <i>Le Nozze di Figaro</i> with La Petite Bande Academy under the baton of historical performance pioneer Sigiswald Kuijken. Xiao’s 2024-25 season also includes solo appearances in Telemann’s rarely performed cantata <i>Lass den Drachen Trotzen</i> with First Lutheran Church of Boston, Monteverdi <i>Vespers</i> with Cantata Singers, and Mozart’s <i>Vesperae de Dominica</i> with Cambridge Community Chorus.</p>
+          <p>In recent years, Xiao has appeared as a soloist with Masterworks Chorale and Boston Choral Ensemble. An experienced ensemble singer, he has performed with Seraphic Fire (PCI), Music at Marsh Chapel, the Shift Orchestra Project, Berkshire Choral International, and Yale Opera. Outside classical music, Xiao has sung backing vocals for pop icons Darren Criss and Ellie Goulding.</p>
+          <p>Xiao studies with Ian Howell, W. Steven Smith, Nicholas Perna, Ben Kazez, and Kayla Gautereaux; he has performed in masterclasses by Christian Immler for Lied and Oratorio at the Mozarteum in Salzburg. Aside from singing, Xiao holds a degree in Computer Science from Yale, is a <a href="https://scholar.google.com/citations?user=ou263BMAAAAJ&amp;hl=en" target="_blank" rel="noopener">published researcher</a>. His favorite pastime is playing with his friends’ dogs.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-bg="#E7D5C6" data-fg="#191919">
+    <p>© Xiao Shi 2026. All rights reserved.</p>
+    <p>Photography by <a href="https://www.ethandepuy.com/" target="_blank" rel="noopener">Ethan Depuy</a></p>
+  </footer>
+
+<script>
+/* ---------------- Data (from xiaoshi.music events-bundle) ---------------- */
+const EVENTS = [{"id": "solomon", "name": "Handel: Solomon", "date": "2026-03-22", "time": "5:00 PM ET", "location": "King's Chapel", "address": "58 Tremont St, Boston, MA 02108", "ticketUrl": "https://www.tix.com/ticket-sales/kings-chapel/7315/event/1435613", "soloist": true}, {"id": "nelson", "name": "Haydn: Missa in angustiis (Lord Nelson Mass)", "subtitle": "The Choir of the New Jerusalem", "subtitleOnNewLine": true, "date": "2026-05-24", "time": "3:00 PM", "location": "Church on the Hill, Boston", "address": "140 Bowdoin St, Boston, MA 02108", "eventUrl": "https://www.facebook.com/events/1578414390667157"}, {"id": "praetorius", "name": "Praetorius: Polyhymnia caduceatrix, no. 29", "subtitle": "Erhalt uns, Herr, bei deinem Wort", "subtitleOnNewLine": true, "date": "2026-07-05", "time": "11:00 AM", "location": "First Lutheran Church Boston", "address": "299 Berkeley St, Boston, MA 02116", "soloist": true, "free": true}, {"id": "bach-recital", "name": "Bach Joint Recital (Postponed)", "subtitle": "With Narantsetseg Ren, mezzo-soprano | Noriko Yasuda, piano | Andrew Koutroubas, violoncello\\nSponsored by American Bach Society", "subtitleOnNewLine": true, "links": {"American Bach Society": "https://www.americanbachsociety.org/", "Narantsetseg Ren": "https://www.narenmusic.org/", "Andrew Koutroubas": "https://www.andrewkcello.site/home"}, "date": "2026-11-22", "time": "3:00 PM ET", "location": "Chinese Bible Church of Greater Boston", "address": "149 Old Spring Street, Lexington, MA 02421"}, {"id": "lessons-and-carols1", "name": "Christmas Lessons and Carols I", "date": "2026-12-04", "time": "6:00 PM ET", "location": "Marsh Chapel", "address": "735 Commonwealth Ave, Boston, MA 02215", "livestreamUrl": "https://www.youtube.com/@MarshChapelMedia/streams", "free": true, "donateUrl": "https://www.bu.edu/chapel/community/give/"}, {"id": "lessons-and-carols2", "name": "Christmas Lessons and Carols II", "date": "2026-12-06", "time": "11:00 AM ET", "location": "Marsh Chapel", "address": "735 Commonwealth Ave, Boston, MA 02215", "livestreamUrl": "https://www.youtube.com/@MarshChapelMedia/streams", "free": true, "donateUrl": "https://www.bu.edu/chapel/community/give/"}, {"id": "trinity-messiah", "name": "Handel: Messiah; Finzi: In Terra Pax", "date": "2026-12-06", "time": "2:00 PM ET", "location": "Trinity Church Boston", "address": "206 Clarendon St, Boston, MA 02116", "ticketUrl": "https://www.eventbrite.com/e/handels-messiah-tickets-2002575471142?aff=oddtdtcreator"}, {"id": "bach-mag", "name": "Bach: Magnificat", "subtitle": "Cantata Singers", "subtitleOnNewLine": true, "date": "2026-12-12", "time": "7:30 PM ET", "location": "St. Paul's Parish, Cambridge", "address": "29 Mt Auburn St, Cambridge, MA 02138", "eventUrl": "https://www.cantatasingers.org/cantata-christmas-26", "ticketUrl": "https://my.cantatasingers.org/events/e7b34db3-5a02-4e3e-81cb-d47f7c98aa87"}, {"id": "next-stage-messiah", "name": "Handel: Messiah", "subtitle": "Next Stage Orchestra", "subtitleOnNewLine": true, "date": "2026-12-13", "time": "3:00 PM ET", "location": "University Lutheran Church, Cambridge", "address": "66 Winthrop Street, Cambridge, MA 02138", "eventUrl": "https://www.instagram.com/p/DffKoAJRFqH/", "soloist": true, "free": true}];
+
+/* ---------------- Events ---------------- */
+(function () {
+  const pin = 'img/pin.svg';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const parse = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd); };
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+
+  function card(e) {
+    const d = parse(e.date);
+    const mon = d.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+    const long = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    const time = e.time ? (/\bET\b/.test(e.time) ? e.time : e.time + ' ET') : '';
+    const sub = e.subtitle ? esc(e.subtitle).replace(/\\n|\n/g, '<br>') : '';
+    const link = (label, href) => `<a href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`;
+    const cta = e.free ? null : e.ticketUrl ? ['Get tickets', e.ticketUrl] : null;
+    const notes = [];
+    if (e.eventUrl && !e.ticketUrl) notes.push(link('Details', e.eventUrl));
+    if (e.free && e.livestreamUrl) notes.push(link('Livestream', e.livestreamUrl));
+    else if (!e.free && !e.ticketUrl && e.livestreamUrl) notes.push(link('Livestream', e.livestreamUrl));
+    const venueInner = `<img src="${pin}" width="16" height="16" alt=""><span>${esc(e.location)}</span>`;
+    const venue = e.address
+      ? `<a class="event__venue" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.location + ', ' + e.address)}" target="_blank" rel="noopener" title="${esc(e.address)}">${venueInner}</a>`
+      : `<span class="event__venue">${venueInner}</span>`;
+    const aside = e.free
+      ? '<span class="event__free">Free admission</span>'
+      : cta ? `<a class="btn label" href="${esc(cta[1])}" target="_blank" rel="noopener">${cta[0]}</a>` : '';
+    const when = `${time ? `<span class="event__time">${esc(time)}</span>` : ''}<span class="event__place">${time ? '<span class="event__at">at</span>' : ''}${venue}</span>`;
+    return `<li class="event">
+      <div class="cal" aria-hidden="true"><div class="cal__m">${mon}</div><div class="cal__d">${d.getDate()}</div></div>
+      <div class="event__body">
+        <div class="event__top"><div class="event__when">${when}</div>${aside}</div>
+        ${e.soloist ? '<span class="event__chip">Soloist</span>' : ''}
+        <h3 class="event__title">${esc(e.name)}</h3>
+        ${notes.length ? `<p class="event__meta">${notes.join('')}</p>` : ''}
+        ${sub ? `<p class="event__meta">${sub}</p>` : ''}
+        <p class="sr-only"><time datetime="${e.date}">${long}${time ? ', ' + esc(time) : ''}</time></p>
+      </div>
+    </li>`;
+  }
+
+  const upcoming = EVENTS.filter(e => parse(e.date) >= today).sort((a, b) => a.date.localeCompare(b.date));
+  const past = EVENTS.filter(e => parse(e.date) < today).sort((a, b) => b.date.localeCompare(a.date));
+  const up = document.getElementById('events-upcoming');
+  up.insertAdjacentHTML('beforeend', upcoming.length ? upcoming.map(card).join('') : '<li class="events-empty">New dates coming soon. Get in touch for bookings.</li>');
+  const pastEl = document.getElementById('events-past');
+  const rule = document.getElementById('past-rule');
+  if (past.length) pastEl.innerHTML = past.map(card).join('');
+  else { pastEl.remove(); rule.remove(); }
+})();
+
+/* ---------------- SoundCloud ----------------
+   Iframes are blocked inside the claude.ai preview sandbox, so we show a link card there
+   and swap in the real embed everywhere else (e.g. on xiaoshi.music). */
+(function () {
+  const wave = document.getElementById('wave');
+  let h = ''; for (let i = 0; i < 64; i++) { const v = 18 + Math.abs(Math.sin(i * 0.45) * Math.cos(i * 0.13)) * 82; h += `<i style="height:${v.toFixed(0)}%"></i>`; }
+  wave.innerHTML = h;
+  const sandboxed = /claude|anthropic/.test(location.hostname);
+  if (!sandboxed) {
+    const src = 'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A2107662463&color=%23ff5500&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false';
+    const f = document.createElement('iframe');
+    // Same attributes as the embed on xiaoshi.music/#media
+    f.src = src; f.width = '100%'; f.height = '400'; f.setAttribute('scrolling', 'no'); f.setAttribute('frameborder', 'no');
+    f.allow = 'autoplay'; f.title = 'Xiao Shi — SoundCloud playlist';
+    const p = document.getElementById('player'); p.innerHTML = ''; p.classList.add('is-embed'); p.appendChild(f);
+  }
+})();
+
+/* ---------------- Background fade between sections (no hard lines) ---------------- */
+(function () {
+  const root = document.documentElement;
+  const zones = [...document.querySelectorAll('[data-bg]')];
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const css = c => `rgb(${c.join(',')})`;
+  const ease = t => t * t * (3 - 2 * t);
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const vh = innerHeight;
+    let bg = hex(zones[0].dataset.bg), fg = hex(zones[0].dataset.fg || '#ffffff');
+    for (let i = 1; i < zones.length; i++) {
+      const top = zones[i].getBoundingClientRect().top + scrollY;
+      // One color for the whole page, eased across a full viewport as the next section arrives.
+      const t = ease(Math.min(1, Math.max(0, (scrollY - (top - vh)) / vh)));
+      if (t <= 0) break;
+      bg = mix(bg, hex(zones[i].dataset.bg), t);
+      fg = mix(fg, hex(zones[i].dataset.fg || '#ffffff'), t);
+    }
+    root.style.setProperty('--bg', css(bg));
+    root.style.setProperty('--fg', css(fg));
+  }
+  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', req);
+  update();
+})();
+
+/* ---------------- Hero parallax ---------------- */
+(function () {
+  const hero = document.getElementById('hero');
+  const img = hero.querySelector('.hero__bg img');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const y = Math.max(0, Math.min(scrollY, hero.offsetHeight));
+    img.style.transform = `translate3d(0, ${(y * 0.06).toFixed(2)}px, 0)`;
+    const cue = hero.querySelector('.scroll-cue');
+    if (cue) cue.style.opacity = String(Math.max(0, 1 - y / 48));
+  }
+  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', req);
+  update();
+})();
+
+/* ---------------- Header state + active link ---------------- */
+(function () {
+  const header = document.querySelector('.site-header');
+  const hero = document.getElementById('hero');
+  const onScroll = () => header.classList.toggle('is-scrolled', scrollY > hero.offsetHeight - 120);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  const links = [...document.querySelectorAll('.sidenav__link')];
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      links.forEach(a => a.classList.toggle('is-current', a.getAttribute('href') === '#' + en.target.id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  ['events', 'media', 'about'].forEach(id => io.observe(document.getElementById(id)));
+
+  const sidenav = document.querySelector('.sidenav');
+  const placeNav = () => {
+    const stuck = 40;
+    const centered = (hero.offsetHeight - sidenav.offsetHeight) / 2;
+    sidenav.style.top = Math.max(stuck, centered - scrollY) + 'px';
+  };
+  addEventListener('scroll', placeNav, { passive: true });
+  addEventListener('resize', placeNav);
+  placeNav();
+})();
+
+/* ---------------- Mobile menu ---------------- */
+(function () {
+  const btn = document.querySelector('.burger');
+  const menu = document.getElementById('menu');
+  const set = open => {
+    btn.setAttribute('aria-expanded', open);
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menu.classList.toggle('is-open', open);
+    document.body.classList.toggle('menu-open', open);
+    open ? menu.removeAttribute('inert') : menu.setAttribute('inert', '');
+    if (open) setTimeout(() => menu.querySelector('a').focus({ preventScroll: true }), 300);
+  };
+  btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) set(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('is-open')) { set(false); btn.focus(); } });
+  matchMedia('(min-width: 861px)').addEventListener('change', e => e.matches && set(false));
+})();
+
+/* ---------------- Media gallery ----------------
+   One shared height, each piece as wide as its own aspect ratio.
+   Items fade and ease in as they cross the right edge. */
+(function () {
+  const gallery = document.getElementById('gallery');
+  const track = document.getElementById('gallery-track');
+  if (!gallery || !track) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const ease = t => t * t * (3 - 2 * t);
+  const scroll = { current: 0, target: 0, limit: 0 };
+  let drag = null;
+  let suppressClick = false;
+
+  function limit() {
+    scroll.limit = Math.max(0, track.scrollWidth - gallery.clientWidth);
+    scroll.target = clamp(scroll.target, 0, scroll.limit);
+  }
+  function reveal() {
+    const view = gallery.clientWidth;
+    track.querySelectorAll('.gallery__media').forEach((item) => {
+      if (reduce) {
+        item.style.opacity = '';
+        item.style.transform = '';
+        return;
+      }
+      const left = item.offsetLeft - scroll.current;
+      const span = Math.min(item.offsetWidth || 280, 320);
+      const t = ease(clamp((view - left) / span, 0, 1));
+      item.style.opacity = t.toFixed(3);
+      item.style.transform = `translate3d(${((1 - t) * 72).toFixed(1)}px, 0, 0) scale(${(0.88 + 0.12 * t).toFixed(3)})`;
+    });
+  }
+  function render() {
+    scroll.current += (scroll.target - scroll.current) * (reduce ? 1 : 0.12);
+    if (Math.abs(scroll.target - scroll.current) < 0.4) scroll.current = scroll.target;
+    track.style.transform = `translate3d(${(-scroll.current).toFixed(2)}px, 0, 0)`;
+    reveal();
+    requestAnimationFrame(render);
+  }
+  gallery.addEventListener('wheel', (e) => {
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    const atStart = scroll.target <= 0 && delta < 0;
+    const atEnd = scroll.target >= scroll.limit - 0.5 && delta > 0;
+    if (atStart || atEnd || scroll.limit <= 0) return;
+    e.preventDefault();
+    scroll.target = clamp(scroll.target + delta, 0, scroll.limit);
+  }, { passive: false });
+  gallery.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    drag = { x: e.clientX, base: scroll.target, id: e.pointerId, moved: false };
+  });
+  addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 5) {
+      if (!drag.moved) {
+        drag.moved = true;
+        gallery.classList.add('is-dragging');
+        track.querySelectorAll('.is-live').forEach((el) => el.classList.remove('is-live'));
+        gallery.setPointerCapture(e.pointerId);
+      }
+      scroll.target = clamp(drag.base - dx, 0, scroll.limit);
+    }
+  });
+  addEventListener('pointerup', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.moved) suppressClick = true;
+    gallery.classList.remove('is-dragging');
+    drag = null;
+  });
+  gallery.addEventListener('click', (e) => {
+    if (suppressClick) {
+      e.preventDefault();
+      e.stopPropagation();
+      suppressClick = false;
+      return;
+    }
+    const shield = e.target.closest('.gallery__shield');
+    if (!shield) return;
+    const figure = shield.parentElement;
+    const iframe = figure.querySelector('iframe');
+    if (iframe && !iframe.dataset.playing) {
+      const src = new URL(iframe.getAttribute('src'), location.href);
+      src.searchParams.set('autoplay', '1');
+      iframe.src = src.toString();
+      iframe.dataset.playing = '1';
+    }
+    figure.classList.add('is-live');
+  });
+  track.querySelectorAll('.gallery__media').forEach((figure) => {
+    figure.addEventListener('pointerleave', () => figure.classList.remove('is-live'));
+  });
+  gallery.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    scroll.target = clamp(scroll.target + (e.key === 'ArrowRight' ? 320 : -320), 0, scroll.limit);
+  });
+  track.querySelectorAll('img').forEach((img) => {
+    if (!img.complete) img.addEventListener('load', limit, { once: true });
+  });
+  addEventListener('resize', limit);
+  limit();
+  render();
+})();
+</script>
+<script src="js/seam.js?v=2"></script>
+</body>
+</html>
